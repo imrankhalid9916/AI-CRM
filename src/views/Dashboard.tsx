@@ -1,490 +1,490 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Plus, MoreHorizontal, ChevronDown, Download, Share, Star, 
-  ArrowUpRight, ArrowDownRight, Filter, BarChart2, PieChart, List
+  TrendingUp, PhoneCall, Calendar, Activity, AlertTriangle, 
+  Phone, Calendar as CalendarIcon, FileText, ChevronRight,
+  BrainCircuit, Target, Clock, X, Users, Bell, Sparkles
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   LineChart, Line, Cell
 } from 'recharts';
+import { mockLeads, mockAgents, mockAppointments, aiAlerts, systemNotifications, patientTimeline } from '../data/mockData';
+import { cn } from '../lib/utils';
 
-const barData = [
-  { name: 'Dribbble', value: 45, color: '#e6396b' },
-  { name: 'Behance', value: 30, color: '#3b82f6' },
-  { name: 'Google', value: 15, color: '#10b981' },
-  { name: 'Instagram', value: 25, color: '#f59e0b' },
-];
+// Animated Counter Component
+const AnimatedCounter = ({ value, prefix = '', suffix = '' }: { value: number, prefix?: string, suffix?: string }) => {
+  const [count, setCount] = useState(0);
 
-const lineData = [
-  { name: 'W1', value: 4000 },
-  { name: 'W2', value: 3000 },
-  { name: 'W3', value: 5000 },
-  { name: 'W4', value: 4500 },
-  { name: 'W5', value: 6000 },
-  { name: 'W6', value: 5500 },
-  { name: 'W7', value: 7000 },
-  { name: 'W8', value: 6500 },
-  { name: 'W9', value: 8000 },
-  { name: 'W10', value: 7500 },
-  { name: 'W11', value: 9000 },
-];
+  useEffect(() => {
+    let start = 0;
+    const end = value;
+    const duration = 1000;
+    const increment = end / (duration / 16);
+    
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        clearInterval(timer);
+        setCount(end);
+      } else {
+        setCount(Math.floor(start));
+      }
+    }, 16);
 
-const monthlyData = [
-  { name: 'Sep', value: 6901 },
-  { name: 'Oct', value: 11035 },
-  { name: 'Nov', value: 9288 },
+    return () => clearInterval(timer);
+  }, [value]);
+
+  return <span>{prefix}{count}{suffix}</span>;
+};
+
+// Live Timer Component
+const LiveTimer = ({ initialMinutes, initialSeconds }: { initialMinutes: number, initialSeconds: number }) => {
+  const [time, setTime] = useState({ m: initialMinutes, s: initialSeconds });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTime(prev => {
+        if (prev.s === 59) return { m: prev.m + 1, s: 0 };
+        return { ...prev, s: prev.s + 1 };
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <span>{time.m}m {time.s.toString().padStart(2, '0')}s</span>;
+};
+
+const marketingData = [
+  { name: 'TikTok', leads: 145, ctr: 4.2, cpl: 12 },
+  { name: 'Instagram', leads: 95, ctr: 3.8, cpl: 18 },
+  { name: 'Snapchat', leads: 65, ctr: 2.5, cpl: 22 },
+  { name: 'Google Ads', leads: 40, ctr: 1.8, cpl: 35 },
 ];
 
 export function Dashboard() {
-  const [timeframe, setTimeframe] = useState('Sep 1 - Nov 30, 2023');
+  const pipelineStages = ['New Lead', 'Contacted', 'Appointment Set', 'Converted', 'Inactive'];
 
   return (
-    <div className="flex flex-col h-full space-y-6">
+    <div className="flex flex-col h-full space-y-6 pb-20">
       
-      {/* Top Avatars & Actions */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <button className="w-8 h-8 rounded-full border border-white/50 bg-white/40 flex items-center justify-center text-gray-500 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
-            <Plus size={16} />
-          </button>
-          <div className="flex items-center gap-2 bg-white/30 backdrop-blur-md border border-white/40 rounded-full px-1 py-1 shadow-sm">
-            <div className="flex items-center gap-2 px-2 py-1 hover:bg-white/50 rounded-full cursor-pointer transition-colors">
-              <img src="https://picsum.photos/seed/armin/32/32" alt="Armin A." className="w-6 h-6 rounded-full" />
-              <span className="text-xs font-medium">Armin A.</span>
+      {/* KPI CARDS ROW */}
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {/* Total Leads */}
+        <div className="glass-card p-5 rounded-2xl relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-glow/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+          <div className="flex justify-between items-start mb-4">
+            <div className="p-2 bg-navy-800/80 rounded-lg border border-white/5">
+              <Users size={18} className="text-cyan-glow" />
             </div>
-            <div className="flex items-center gap-2 px-2 py-1 hover:bg-white/50 rounded-full cursor-pointer transition-colors">
-              <img src="https://picsum.photos/seed/eren/32/32" alt="Eren Y." className="w-6 h-6 rounded-full" />
-              <span className="text-xs font-medium">Eren Y.</span>
-            </div>
-            <div className="flex items-center gap-2 px-2 py-1 bg-white/70 shadow-sm rounded-full cursor-pointer transition-colors">
-              <img src="https://picsum.photos/seed/mikasa/32/32" alt="Mikasa A." className="w-6 h-6 rounded-full" />
-              <span className="text-xs font-medium">Mikasa A.</span>
+            <div className="flex items-center gap-1 text-emerald-glow text-xs font-medium bg-emerald-glow/10 px-2 py-1 rounded-full border border-emerald-glow/20">
+              <TrendingUp size={12} /> +12%
             </div>
           </div>
-          <button className="w-8 h-8 rounded-full bg-gray-900/90 backdrop-blur-md text-white flex items-center justify-center font-bold text-xs ml-2 shadow-md">
-            C
-          </button>
+          <p className="text-gray-400 text-sm font-medium mb-1">Total Leads Today</p>
+          <h3 className="text-3xl font-mono font-bold text-white neon-text-cyan">
+            <AnimatedCounter value={142} />
+          </h3>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <button className="w-8 h-8 rounded-full border border-white/50 bg-white/40 flex items-center justify-center text-gray-500 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
-            <Filter size={14} />
-          </button>
-          <button className="w-8 h-8 rounded-full border border-white/50 bg-white/40 flex items-center justify-center text-gray-500 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
-            <Download size={14} />
-          </button>
-          <button className="w-8 h-8 rounded-full border border-white/50 bg-white/40 flex items-center justify-center text-gray-500 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
-            <Share size={14} />
-          </button>
-        </div>
-      </div>
 
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-800/80 drop-shadow-sm">New report</h1>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-5 bg-gray-900/80 backdrop-blur-sm rounded-full relative cursor-pointer shadow-inner">
-              <div className="w-4 h-4 bg-white rounded-full absolute left-0.5 top-0.5 shadow-sm"></div>
-            </div>
-            <span className="text-sm font-medium text-gray-700">Timeframe</span>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-white/50 backdrop-blur-md border border-white/60 rounded-full text-sm font-medium hover:bg-white/70 transition-all shadow-sm">
-            {timeframe} <ChevronDown size={14} />
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Metrics & Cards */}
-      <div className="flex flex-wrap lg:flex-nowrap gap-4 items-end">
-        <div className="flex-1 min-w-[300px]">
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Revenue</h2>
-          <div className="flex items-baseline gap-3">
-            <span className="text-4xl font-bold text-gray-900">$528,976<span className="text-gray-400">.82</span></span>
-            <span className="flex items-center gap-1 text-xs font-bold text-[#e6396b] bg-pink-50 px-2 py-1 rounded-full">
-              <ArrowUpRight size={12} /> 7.9%
+        {/* Calls Handled */}
+        <div className="glass-card p-5 rounded-2xl relative overflow-hidden group">
+          <div className="absolute top-4 right-4 flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-glow opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-glow"></span>
             </span>
-            <span className="text-xs font-bold text-white bg-[#e6396b] px-2 py-1 rounded-full">
-              $27,335.09
-            </span>
+            <span className="text-[10px] uppercase tracking-wider text-emerald-glow font-bold">Live</span>
           </div>
-          <p className="text-xs text-gray-500 mt-2">vs prev. $501,641.73 Jun 1 - Aug 31, 2023 <ChevronDown size={12} className="inline" /></p>
+          <div className="flex justify-between items-start mb-4">
+            <div className="p-2 bg-navy-800/80 rounded-lg border border-white/5">
+              <PhoneCall size={18} className="text-emerald-glow" />
+            </div>
+          </div>
+          <p className="text-gray-400 text-sm font-medium mb-1">Calls Handled</p>
+          <h3 className="text-3xl font-mono font-bold text-white neon-text-emerald">
+            <AnimatedCounter value={84} />
+          </h3>
         </div>
 
-        <div className="flex gap-3 flex-wrap lg:flex-nowrap">
-          {/* Top Sales Card */}
-          <div className="glass-card rounded-2xl p-4 min-w-[140px]">
-            <p className="text-xs text-gray-500 mb-1">Top sales</p>
-            <p className="text-xl font-bold text-gray-900 mb-3">72</p>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <img src="https://picsum.photos/seed/mikasa/24/24" alt="Mikasa" className="w-5 h-5 rounded-full" />
-                <span className="text-xs font-medium">Mikasa</span>
-              </div>
-              <ChevronDown size={14} className="text-gray-400 -rotate-90" />
+        {/* Appointments Booked */}
+        <div className="glass-card p-5 rounded-2xl relative overflow-hidden group">
+          <div className="flex justify-between items-start mb-4">
+            <div className="p-2 bg-navy-800/80 rounded-lg border border-white/5">
+              <Calendar size={18} className="text-purple-400" />
+            </div>
+            <div className="flex items-center gap-1 text-emerald-glow text-xs font-medium bg-emerald-glow/10 px-2 py-1 rounded-full border border-emerald-glow/20">
+              <TrendingUp size={12} /> +5%
             </div>
           </div>
+          <p className="text-gray-400 text-sm font-medium mb-1">Appointments Booked</p>
+          <h3 className="text-3xl font-mono font-bold text-white" style={{ textShadow: '0 0 10px rgba(192, 132, 252, 0.5)' }}>
+            <AnimatedCounter value={28} />
+          </h3>
+        </div>
 
-          {/* Best Deal Card */}
-          <div className="bg-gray-900/90 backdrop-blur-xl border border-white/10 text-white rounded-2xl p-4 min-w-[140px] shadow-lg relative overflow-hidden hover:-translate-y-0.5 transition-all duration-300">
-            <Star size={14} className="absolute top-4 right-4 text-gray-400" />
-            <p className="text-xs text-gray-400 mb-1">Best deal</p>
-            <p className="text-xl font-bold mb-3">$42,300</p>
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-gray-300">Rolf Inc.</span>
-              <div className="w-5 h-5 bg-white/20 backdrop-blur-sm text-white rounded-full flex items-center justify-center">
-                <ChevronDown size={12} className="-rotate-90" />
+        {/* Conversion Rate */}
+        <div className="glass-card p-5 rounded-2xl relative overflow-hidden group flex flex-col justify-between">
+          <div className="flex justify-between items-start mb-2">
+            <p className="text-gray-400 text-sm font-medium">Conversion Rate</p>
+            <div className="p-2 bg-navy-800/80 rounded-lg border border-white/5">
+              <Activity size={18} className="text-gold-glow" />
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="relative w-14 h-14">
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="3" />
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#F5A623" strokeWidth="3" strokeDasharray="68, 100" className="drop-shadow-[0_0_5px_rgba(245,166,35,0.8)]" />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-xs font-mono font-bold text-white">68%</span>
               </div>
             </div>
+            <div className="flex flex-col">
+              <span className="text-xs text-gray-400">Target: 65%</span>
+              <span className="text-xs text-emerald-glow font-medium">On Track</span>
+            </div>
           </div>
+        </div>
 
-          {/* Small Metric Cards */}
-          <div className="flex flex-col gap-3">
-            <div className="glass-card rounded-2xl p-3 flex flex-col items-center justify-center min-w-[90px]">
-              <p className="text-[10px] text-gray-500 mb-1">Deals</p>
-              <p className="text-sm font-bold text-gray-900">256</p>
-              <p className="text-[10px] text-gray-400 flex items-center gap-0.5 mt-1"><ArrowDownRight size={10} /> 5</p>
+        {/* Inactive Patients Alert */}
+        <div className="glass-card p-5 rounded-2xl relative overflow-hidden group border-red-500/30 hover:border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+          <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-red-500/5 to-transparent pointer-events-none"></div>
+          <div className="flex justify-between items-start mb-4">
+            <div className="p-2 bg-red-500/10 rounded-lg border border-red-500/20">
+              <AlertTriangle size={18} className="text-red-500 drop-shadow-[0_0_5px_rgba(239,68,68,0.8)]" />
             </div>
           </div>
-          <div className="flex flex-col gap-3">
-            <div className="bg-pink-50/60 backdrop-blur-md border border-pink-200/60 rounded-2xl p-3 flex flex-col items-center justify-center min-w-[90px] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
-              <p className="text-[10px] text-[#e6396b] mb-1">Value</p>
-              <p className="text-sm font-bold text-[#e6396b]">528k</p>
-              <p className="text-[10px] text-[#e6396b] flex items-center gap-0.5 mt-1"><ArrowUpRight size={10} /> 7.9%</p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            <div className="glass-card rounded-2xl p-3 flex flex-col items-center justify-center min-w-[90px]">
-              <p className="text-[10px] text-gray-500 mb-1">Win rate</p>
-              <p className="text-sm font-bold text-gray-900">44%</p>
-              <p className="text-[10px] text-gray-400 flex items-center gap-0.5 mt-1"><ArrowUpRight size={10} /> 1.2%</p>
-            </div>
+          <p className="text-gray-400 text-sm font-medium mb-1">Inactive Patients</p>
+          <div className="flex items-end gap-2">
+            <h3 className="text-3xl font-mono font-bold text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]">
+              <AnimatedCounter value={42} />
+            </h3>
+            <span className="text-xs text-red-400 mb-1">Action Required</span>
           </div>
         </div>
       </div>
 
-      {/* Progress Bar Section */}
-      <div className="flex items-center gap-3 glass-panel rounded-full p-1.5 shadow-sm">
-        <div className="flex-1 flex items-center gap-2 px-3">
-          <img src="https://picsum.photos/seed/armin/24/24" alt="Armin" className="w-6 h-6 rounded-full shadow-sm" />
-          <span className="text-sm font-bold text-gray-800">$209,633</span>
-          <span className="text-xs text-gray-500 ml-auto font-medium">39.63%</span>
-        </div>
-        <div className="w-px h-6 bg-white/50"></div>
-        <div className="flex-1 flex items-center gap-2 px-3">
-          <img src="https://picsum.photos/seed/mikasa/24/24" alt="Mikasa" className="w-6 h-6 rounded-full shadow-sm" />
-          <span className="text-sm font-bold text-gray-800">$156,841</span>
-          <span className="text-xs text-gray-500 ml-auto font-medium">29.65%</span>
-        </div>
-        <div className="w-px h-6 bg-white/50"></div>
-        <div className="flex-1 flex items-center gap-2 px-3">
-          <img src="https://picsum.photos/seed/eren/24/24" alt="Eren" className="w-6 h-6 rounded-full shadow-sm" />
-          <span className="text-sm font-bold text-gray-800">$117,115</span>
-          <span className="text-xs text-gray-500 ml-auto font-medium">22.14%</span>
-        </div>
-        <div className="w-px h-6 bg-white/50"></div>
-        <div className="flex-1 flex items-center gap-2 px-3">
-          <div className="w-6 h-6 rounded-full bg-gray-900/90 backdrop-blur-sm text-white flex items-center justify-center text-xs font-bold shadow-sm">C</div>
-          <span className="text-sm font-bold text-gray-800">$45,386</span>
-          <span className="text-xs text-gray-500 ml-auto font-medium">8.58%</span>
-        </div>
-        <button className="bg-gray-900/90 backdrop-blur-md text-white px-6 py-2 rounded-full text-sm font-medium ml-2 shadow-md hover:bg-black transition-all hover:-translate-y-0.5">
-          Details
-        </button>
-      </div>
-
-      {/* Middle Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* MAIN CONTENT GRID */}
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         
-        {/* Left List */}
-        <div className="glass-panel rounded-3xl p-5 flex flex-col gap-4">
-          <div className="flex items-center justify-between mb-2">
-            <button className="flex items-center gap-1 text-gray-600 text-sm hover:text-gray-900 transition-colors">
-              <List size={16} /> <ChevronDown size={14} />
-            </button>
-            <button className="flex items-center gap-1 text-gray-600 text-sm hover:text-gray-900 border border-white/60 px-3 py-1 rounded-full bg-white/40 backdrop-blur-sm shadow-sm transition-all hover:bg-white/60">
-              Filters <Filter size={12} />
-            </button>
-          </div>
+        {/* LEFT COLUMN (60%) */}
+        <div className="xl:col-span-3 space-y-6">
           
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between glass-card p-3 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-pink-100/80 backdrop-blur-sm flex items-center justify-center text-[#e6396b] shadow-inner">
-                  <PieChart size={16} />
-                </div>
-                <span className="text-sm font-medium text-gray-800">Dribbble</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-bold text-gray-900">$227,459</span>
-                <span className="text-xs text-gray-600 bg-white/50 backdrop-blur-sm border border-white/60 px-2 py-1 rounded-md shadow-sm">43%</span>
-              </div>
+          {/* LEAD PIPELINE BOARD */}
+          <div className="glass-panel rounded-2xl p-6 flex flex-col h-[400px]">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                <Users size={18} className="text-cyan-glow" /> Lead Pipeline
+              </h2>
+              <button className="text-xs font-medium text-cyan-glow hover:text-white transition-colors">View Full Board →</button>
             </div>
             
-            <div className="flex items-center justify-between glass-card p-3 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-orange-100/80 backdrop-blur-sm flex items-center justify-center text-orange-500 shadow-inner">
-                  <PieChart size={16} />
-                </div>
-                <span className="text-sm font-medium text-gray-800">Instagram</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-bold text-gray-900">$142,823</span>
-                <span className="text-xs text-gray-600 bg-white/50 backdrop-blur-sm border border-white/60 px-2 py-1 rounded-md shadow-sm">27%</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between glass-card p-3 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-100/80 backdrop-blur-sm flex items-center justify-center text-blue-500 shadow-inner">
-                  <PieChart size={16} />
-                </div>
-                <span className="text-sm font-medium text-gray-800">Behance</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-bold text-gray-900">$89,935</span>
-                <span className="text-xs text-gray-600 bg-white/50 backdrop-blur-sm border border-white/60 px-2 py-1 rounded-md shadow-sm">11%</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between glass-card p-3 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-green-100/80 backdrop-blur-sm flex items-center justify-center text-green-500 shadow-inner">
-                  <PieChart size={16} />
-                </div>
-                <span className="text-sm font-medium text-gray-800">Google</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-bold text-gray-900">$37,028</span>
-                <span className="text-xs text-gray-600 bg-white/50 backdrop-blur-sm border border-white/60 px-2 py-1 rounded-md shadow-sm">7%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Middle Chart */}
-        <div className="glass-panel rounded-3xl p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <button className="flex items-center gap-1 text-gray-600 text-sm hover:text-gray-900 transition-colors">
-              <BarChart2 size={16} /> <ChevronDown size={14} />
-            </button>
-            <button className="flex items-center gap-1 text-gray-600 text-sm hover:text-gray-900 border border-white/60 px-3 py-1 rounded-full bg-white/40 backdrop-blur-sm shadow-sm transition-all hover:bg-white/60">
-              Filters <Filter size={12} />
-            </button>
-          </div>
-          
-          <div className="flex-1 flex items-end justify-between px-4 pb-4 gap-2">
-            {barData.map((item, index) => (
-              <div key={index} className="flex flex-col items-center gap-2 w-full">
-                <div className="w-full glass-card rounded-t-xl relative overflow-hidden flex flex-col justify-end items-center pb-2" style={{ height: `${item.value * 3}px` }}>
-                  <div className="w-6 h-6 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-sm mb-2 border border-white/50">
-                    <PieChart size={12} color={item.color} />
+            <div className="flex-1 overflow-x-auto hide-scrollbar flex gap-4 pb-2">
+              {pipelineStages.map(stage => (
+                <div key={stage} className="flex-shrink-0 w-64 flex flex-col gap-3">
+                  <div className="flex items-center justify-between px-1">
+                    <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider">{stage}</h3>
+                    <span className="text-xs font-mono bg-white/5 px-2 py-0.5 rounded-full text-gray-500">
+                      {mockLeads.filter(l => l.status === stage).length}
+                    </span>
                   </div>
+                  
+                  <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 pr-1">
+                    {mockLeads.filter(l => l.status === stage).map(lead => (
+                      <div key={lead.id} className="bg-navy-800/80 border border-white/5 rounded-xl p-3 hover:border-cyan-glow/30 transition-colors cursor-pointer group">
+                        <div className="flex justify-between items-start mb-2">
+                          <span className={cn(
+                            "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider",
+                            lead.source === 'TikTok' ? "bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20" :
+                            lead.source === 'Instagram' ? "bg-[#f5a623]/10 text-[#f5a623] border border-[#f5a623]/20" :
+                            "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                          )}>
+                            {lead.source}
+                          </span>
+                          <span className={cn(
+                            "text-[10px] font-bold px-1.5 py-0.5 rounded border",
+                            lead.aiScore > 80 ? "bg-red-500/10 text-red-400 border-red-500/20" :
+                            lead.aiScore > 50 ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
+                            "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                          )}>
+                            {lead.aiScore > 80 ? 'HOT' : lead.aiScore > 50 ? 'WARM' : 'COLD'}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-medium text-white mb-1">{lead.name}</h4>
+                        <p className="text-xs text-gray-500 font-mono mb-3">{lead.phone}</p>
+                        
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
+                          <div className="flex items-center gap-1.5">
+                            <Clock size={10} className="text-gray-500" />
+                            <span className="text-[10px] text-gray-500">{lead.lastContact}</span>
+                          </div>
+                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button className="p-1.5 bg-white/5 hover:bg-cyan-glow/20 rounded text-gray-400 hover:text-cyan-glow transition-colors">
+                              <Phone size={12} />
+                            </button>
+                            <button className="p-1.5 bg-white/5 hover:bg-emerald-glow/20 rounded text-gray-400 hover:text-emerald-glow transition-colors">
+                              <CalendarIcon size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* LIVE CALL CENTER PANEL */}
+          <div className="glass-panel rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                  <PhoneCall size={18} className="text-emerald-glow" /> Live Call Center
+                </h2>
+                <div className="flex items-center gap-2 bg-emerald-glow/10 border border-emerald-glow/20 px-2.5 py-1 rounded-full">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-glow opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-glow"></span>
+                  </span>
+                  <span className="text-xs font-bold text-emerald-glow">2 Active Calls</span>
+                </div>
+              </div>
+              <button className="text-xs font-medium text-gray-400 hover:text-white transition-colors bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">View All Agents</button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {mockAgents.map((agent, i) => (
+                <div key={agent.id} className="flex items-center justify-between p-3 rounded-xl bg-navy-800/50 border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <img src={`https://picsum.photos/seed/agent${i}/100/100`} alt={agent.name} className="w-10 h-10 rounded-full object-cover border border-white/10" />
+                      <div className={cn(
+                        "absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-navy-800",
+                        agent.status === 'On Call' ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" :
+                        agent.status === 'Available' ? "bg-emerald-glow shadow-[0_0_8px_rgba(0,229,160,0.8)]" :
+                        agent.status === 'Wrap-up' ? "bg-gold-glow shadow-[0_0_8px_rgba(245,166,35,0.8)]" :
+                        "bg-gray-500"
+                      )}></div>
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-medium text-white">{agent.name}</h4>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-[10px] text-gray-400">{agent.branch}</span>
+                        <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+                        <span className={cn(
+                          "text-[10px] font-medium",
+                          agent.status === 'On Call' ? "text-red-400" :
+                          agent.status === 'Available' ? "text-emerald-glow" :
+                          agent.status === 'Wrap-up' ? "text-gold-glow" :
+                          "text-gray-500"
+                        )}>{agent.status}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {agent.status === 'On Call' && (
+                    <div className="text-right">
+                      <div className="text-xs font-mono font-bold text-red-400 animate-pulse">
+                        <LiveTimer initialMinutes={Math.floor(Math.random() * 5)} initialSeconds={Math.floor(Math.random() * 60)} />
+                      </div>
+                      <span className="text-[10px] text-gray-500">Duration</span>
+                    </div>
+                  )}
+                  {agent.status !== 'On Call' && (
+                    <div className="text-right">
+                      <div className="text-xs font-mono font-medium text-gray-300">{agent.callsToday}</div>
+                      <span className="text-[10px] text-gray-500">Calls Today</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        {/* RIGHT COLUMN (40%) */}
+        <div className="xl:col-span-2 space-y-6">
+          
+          {/* AI INSIGHTS CARD */}
+          <div className="glass-panel rounded-2xl p-6 border-cyan-glow/20 shadow-[0_0_30px_rgba(0,212,255,0.05)] relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-glow/10 rounded-bl-full -mr-10 -mt-10 blur-xl"></div>
+            <div className="flex items-center gap-2 mb-6 relative z-10">
+              <BrainCircuit size={20} className="text-cyan-glow" />
+              <h2 className="text-lg font-heading font-bold text-white drop-shadow-[0_0_8px_rgba(0,212,255,0.5)]">AI Recommendations</h2>
+            </div>
+            
+            <div className="space-y-4 relative z-10">
+              {aiAlerts.slice(0, 3).map((alert, i) => (
+                <div key={i} className="p-3 rounded-xl bg-navy-800/60 border border-white/5 hover:bg-navy-800/80 transition-colors group">
+                  <div className="flex items-start gap-3">
+                    <div className={cn(
+                      "mt-0.5 p-1.5 rounded-lg border",
+                      alert.priority === 'High' ? "bg-red-500/10 border-red-500/20 text-red-400" :
+                      "bg-gold-glow/10 border-gold-glow/20 text-gold-glow"
+                    )}>
+                      <Sparkles size={12} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm text-gray-300 leading-snug mb-2">{alert.message}</p>
+                      <button className="text-[10px] font-bold uppercase tracking-wider text-cyan-glow hover:text-white transition-colors flex items-center gap-1 opacity-0 group-hover:opacity-100">
+                        Take Action <ChevronRight size={10} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* APPOINTMENT CALENDAR MINI */}
+          <div className="glass-panel rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                <CalendarIcon size={18} className="text-purple-400" /> This Week
+              </h2>
+              <button className="text-xs font-medium bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/30 px-3 py-1.5 rounded-lg transition-colors">
+                Book Appointment
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-7 gap-2">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+                const isToday = i === 2; // Mock Wednesday as today
+                return (
+                  <div key={day} className="flex flex-col items-center gap-2">
+                    <span className={cn(
+                      "text-[10px] font-medium uppercase tracking-wider",
+                      isToday ? "text-cyan-glow" : "text-gray-500"
+                    )}>{day}</span>
+                    <div className={cn(
+                      "w-full h-24 rounded-lg border p-1 flex flex-col gap-1 overflow-hidden",
+                      isToday ? "bg-navy-800/80 border-cyan-glow/30 shadow-[0_0_15px_rgba(0,212,255,0.1)]" : "bg-navy-800/40 border-white/5"
+                    )}>
+                      {isToday && <span className="text-[10px] font-bold text-white text-center mb-1">08</span>}
+                      {!isToday && <span className="text-[10px] font-medium text-gray-500 text-center mb-1">0{i+6}</span>}
+                      
+                      {/* Mock appointment blocks */}
+                      {i === 1 && <div className="w-full h-1.5 rounded-full bg-emerald-glow/50"></div>}
+                      {i === 2 && (
+                        <>
+                          <div className="w-full h-1.5 rounded-full bg-cyan-glow"></div>
+                          <div className="w-full h-1.5 rounded-full bg-purple-500"></div>
+                          <div className="w-full h-1.5 rounded-full bg-gold-glow"></div>
+                        </>
+                      )}
+                      {i === 3 && <div className="w-full h-1.5 rounded-full bg-cyan-glow/50"></div>}
+                      {i === 4 && (
+                        <>
+                          <div className="w-full h-1.5 rounded-full bg-emerald-glow/50"></div>
+                          <div className="w-full h-1.5 rounded-full bg-purple-500/50"></div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* MARKETING CHANNELS PERFORMANCE */}
+          <div className="glass-panel rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                <Target size={18} className="text-[#f5a623]" /> Channel Performance
+              </h2>
+            </div>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={marketingData} layout="vertical" margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                  <XAxis type="number" hide />
+                  <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#9CA3AF', fontSize: 11 }} width={70} />
+                  <Tooltip 
+                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    contentStyle={{ backgroundColor: '#162032', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff' }}
+                  />
+                  <Bar dataKey="leads" radius={[0, 4, 4, 0]} barSize={16}>
+                    {marketingData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={
+                        index === 0 ? '#00f2fe' : 
+                        index === 1 ? '#f5a623' : 
+                        index === 2 ? '#e6396b' : '#10b981'
+                      } />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* BOTTOM ROW */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        {/* PATIENT ACTIVITY TIMELINE */}
+        <div className="glass-panel rounded-2xl p-6">
+          <h2 className="text-lg font-heading font-bold text-white mb-6 flex items-center gap-2">
+            <Activity size={18} className="text-emerald-glow" /> Patient Activity
+          </h2>
+          <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-white/10 before:to-transparent">
+            {patientTimeline.map((item, i) => (
+              <div key={item.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full border border-white/10 bg-navy-800 text-gray-400 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                  <img src={`https://picsum.photos/seed/patient${i}/100/100`} alt={item.patient} className="w-8 h-8 rounded-full object-cover" />
+                </div>
+                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-navy-800/50 border border-white/5 shadow-sm">
+                  <div className="flex items-center justify-between mb-1">
+                    <h4 className="text-sm font-bold text-white">{item.patient}</h4>
+                    <span className="text-[10px] text-gray-500 font-mono">{item.time}</span>
+                  </div>
+                  <p className="text-xs text-gray-400 mb-2">{item.action} • <span className="text-cyan-glow">{item.branch}</span></p>
+                  <span className={cn(
+                    "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+                    item.status === 'Appointment Confirmed' ? "bg-emerald-glow/10 text-emerald-glow border-emerald-glow/20" :
+                    item.status === 'Follow-up Needed' ? "bg-red-500/10 text-red-400 border-red-500/20" :
+                    item.status === 'Re-engaged' ? "bg-cyan-glow/10 text-cyan-glow border-cyan-glow/20" :
+                    "bg-gold-glow/10 text-gold-glow border-gold-glow/20"
+                  )}>{item.status}</span>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-auto">
-            <p className="text-sm font-medium text-gray-900">Deals amount</p>
-            <p className="text-xs text-gray-500 flex items-center gap-1">by referrer category <ChevronDown size={12} /></p>
-          </div>
         </div>
 
-        {/* Right List */}
-        <div className="glass-panel rounded-3xl p-5 flex flex-col gap-4">
-          <table className="glass-table">
-            <thead>
-              <tr>
-                <th>Sales</th>
-                <th>Revenue</th>
-                <th>Leads</th>
-                <th className="pb-3 font-normal">KPI</th>
-                <th className="pb-3 font-normal">W/L</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/20">
-              <tr className="glass-table-row">
-                <td className="py-3 flex items-center gap-2">
-                  <img src="https://picsum.photos/seed/armin/24/24" alt="Armin" className="w-6 h-6 rounded-full shadow-sm" />
-                  <span className="font-medium text-gray-800">Armin A.</span>
-                </td>
-                <td className="py-3 font-bold text-gray-900">$209,633</td>
-                <td className="py-3"><span className="bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 rounded-full shadow-sm">41</span> 118</td>
-                <td className="py-3 font-medium text-gray-700">0.84</td>
-                <td className="py-3 font-medium text-gray-700">31% <span className="bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 rounded-full shadow-sm">12</span> 29</td>
-              </tr>
-              <tr className="bg-blue-50/40 backdrop-blur-sm rounded-xl border border-blue-100/50 shadow-sm">
-                <td className="py-3 flex items-center gap-2 rounded-l-xl pl-2">
-                  <img src="https://picsum.photos/seed/mikasa/24/24" alt="Mikasa" className="w-6 h-6 rounded-full border-2 border-blue-400 shadow-sm" />
-                  <span className="font-medium text-gray-800">Mikasa A.</span>
-                </td>
-                <td className="py-3 font-bold text-gray-900">$156,841</td>
-                <td className="py-3"><span className="bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 rounded-full shadow-sm">54</span> 103</td>
-                <td className="py-3 font-medium text-gray-700">0.89</td>
-                <td className="py-3 rounded-r-xl font-medium text-gray-700">39% <span className="bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 rounded-full shadow-sm">21</span> 33 <ArrowUpRight size={14} className="inline text-[#e6396b] bg-pink-100/80 backdrop-blur-sm rounded-full p-0.5 ml-1 shadow-sm" /></td>
-              </tr>
-            </tbody>
-          </table>
-          
-          <div className="flex gap-2 mt-2">
-            <span className="text-xs font-medium bg-white/50 backdrop-blur-sm border border-white/60 px-3 py-1.5 rounded-full flex items-center gap-1 shadow-sm">
-              Top sales 🔥
-            </span>
-            <span className="text-xs font-medium bg-white/50 backdrop-blur-sm border border-white/60 px-3 py-1.5 rounded-full flex items-center gap-1 shadow-sm">
-              Sales streak 🔥
-            </span>
-            <span className="text-xs font-medium bg-white/50 backdrop-blur-sm border border-white/60 px-3 py-1.5 rounded-full flex items-center gap-1 shadow-sm">
-              Top review 👍
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        
-        {/* Bottom Left Chart */}
-        <div className="glass-panel rounded-3xl p-5 flex flex-col">
+        {/* NOTIFICATIONS PANEL */}
+        <div className="glass-panel rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-pink-100/80 backdrop-blur-sm flex items-center justify-center text-[#e6396b] shadow-inner">
-                <PieChart size={16} />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Platform value</p>
-                <p className="text-sm font-bold flex items-center gap-1 text-gray-800">Dribbble <ChevronDown size={12} /></p>
-              </div>
-            </div>
-            <div className="flex bg-white/40 backdrop-blur-md border border-white/60 rounded-full p-1 shadow-sm">
-              <button className="px-4 py-1 text-xs font-medium bg-gray-900/90 backdrop-blur-sm text-white rounded-full shadow-sm">Revenue</button>
-              <button className="px-4 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors">Leads</button>
-              <button className="px-4 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors">W/L</button>
-            </div>
+            <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+              <Bell size={18} className="text-red-400" /> System Alerts
+            </h2>
+            <button className="text-xs text-gray-400 hover:text-white transition-colors">Mark all read</button>
           </div>
-
-          <div className="flex-1 flex gap-4">
-            <div className="w-1/3 bg-gradient-to-br from-[#e6396b] to-[#c2185b] rounded-2xl p-4 text-white flex flex-col justify-center shadow-lg relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-              <p className="text-xs text-white/80 mb-1 relative z-10">Revenue</p>
-              <p className="text-xl font-bold mb-4 relative z-10">$18,552</p>
-              <p className="text-xs text-white/80 mb-1 relative z-10">Leads</p>
-              <p className="text-sm font-bold mb-4 relative z-10">373 <span className="text-white/60 font-normal">97/276</span></p>
-              <p className="text-xs text-white/80 mb-1 relative z-10">Win/lose</p>
-              <p className="text-sm font-bold relative z-10">16% <span className="text-white/60 font-normal">51/318</span></p>
-              <div className="mt-auto -rotate-90 origin-left text-xs font-medium tracking-widest uppercase opacity-50 whitespace-nowrap translate-y-10 translate-x-2 relative z-10">
-                Average monthly
-              </div>
-            </div>
-            
-            <div className="flex-1 flex items-end justify-between px-2 pb-2 gap-4">
-              {monthlyData.map((item, index) => (
-                <div key={index} className="flex flex-col items-center gap-2 w-full">
-                  <div className="relative w-full flex justify-center">
-                     <span className="absolute -top-6 text-[10px] font-bold text-white bg-[#e6396b] px-1.5 py-0.5 rounded-md z-10">
-                        ${item.value.toLocaleString()}
-                     </span>
-                  </div>
-                  <div className="w-full bg-gray-200/50 rounded-t-md relative overflow-hidden flex flex-col justify-end" style={{ height: `${item.value / 100}px` }}>
-                    {/* Striped pattern for bars */}
-                    <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 5px, #000 5px, #000 10px)' }}></div>
-                  </div>
-                  <div className="flex gap-1 mt-1">
-                    <img src="https://picsum.photos/seed/armin/16/16" alt="A" className="w-4 h-4 rounded-full" />
-                    <img src="https://picsum.photos/seed/mikasa/16/16" alt="M" className="w-4 h-4 rounded-full" />
-                  </div>
-                  <span className="text-xs text-gray-500">{item.name}</span>
+          <div className="space-y-3">
+            {systemNotifications.map((notif) => (
+              <div key={notif.id} className="flex items-start gap-3 p-3 rounded-xl bg-navy-800/40 border border-white/5 hover:bg-navy-800/60 transition-colors">
+                <div className={cn(
+                  "w-2 h-2 rounded-full mt-1.5 shrink-0",
+                  notif.severity === 'red' ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" :
+                  notif.severity === 'yellow' ? "bg-gold-glow shadow-[0_0_8px_rgba(245,166,35,0.8)]" :
+                  "bg-emerald-glow shadow-[0_0_8px_rgba(0,229,160,0.8)]"
+                )}></div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-300">{notif.message}</p>
+                  <span className="text-[10px] text-gray-500 font-mono mt-1 block">{notif.time}</span>
                 </div>
-              ))}
-            </div>
-            
-            <div className="flex flex-col justify-between text-[10px] text-gray-400 py-6">
-              <span>$14,500</span>
-              <span>$11,000</span>
-              <span>$7,500</span>
-              <span>$4,000</span>
-            </div>
+                <button className="text-gray-500 hover:text-white transition-colors p-1">
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Right Chart */}
-        <div className="glass-panel rounded-3xl p-5 flex flex-col">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h3 className="text-sm font-bold text-gray-900 mb-4 drop-shadow-sm">Work with platforms</h3>
-              <div className="flex gap-4">
-                <div className="glass-card rounded-xl p-3 min-w-[120px]">
-                  <div className="flex items-center gap-2 mb-2">
-                    <PieChart size={14} className="text-[#e6396b]" />
-                    <span className="text-xs font-medium text-gray-800">Dribbble</span>
-                  </div>
-                  <p className="text-xl font-bold text-gray-900">45.3% <span className="text-sm text-gray-500 font-normal">$71,048</span></p>
-                </div>
-                <div className="glass-card rounded-xl p-3 min-w-[120px] relative overflow-hidden">
-                  <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 5px, #000 5px, #000 10px)' }}></div>
-                  <div className="flex items-center gap-2 mb-2 relative z-10">
-                    <PieChart size={14} className="text-orange-500" />
-                    <span className="text-xs font-medium text-gray-800">Instagram</span>
-                  </div>
-                  <p className="text-sm font-bold text-gray-900 relative z-10">28.1% <span className="text-xs text-gray-500 font-normal">$44,072</span></p>
-                  <div className="flex items-center gap-1 mt-2 text-xs font-medium text-gray-600 relative z-10">
-                    <span className="w-3 h-3 rounded-sm border border-gray-400 flex items-center justify-center"><ChevronDown size={10} /></span> Other
-                  </div>
-                </div>
-                <div className="bg-pink-50/60 backdrop-blur-md border border-pink-200/60 rounded-xl p-3 min-w-[120px] shadow-sm">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <PieChart size={14} className="text-blue-500" />
-                      <span className="text-xs font-medium text-gray-800">Google</span>
-                    </div>
-                    <span className="text-[10px] bg-[#e6396b] text-white px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm"><ArrowUpRight size={10} /> 3</span>
-                  </div>
-                  <p className="text-sm font-bold text-gray-900">14.1% <span className="text-xs text-gray-500 font-normal">$22,114</span></p>
-                  <p className="text-xs font-bold mt-2 flex items-center gap-1 text-gray-800"><span className="w-2 h-2 rounded-full bg-black shadow-sm"></span> 5.4% <span className="text-gray-500 font-normal">$8,469</span></p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-[#e6396b] text-white text-xs font-bold px-2 py-1 rounded-md shadow-md">
-              $156,841
-            </div>
-          </div>
-
-          <div className="flex-1 mt-4">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-sm font-bold text-gray-900 drop-shadow-sm">Sales dynamic</h4>
-              <ArrowUpRight size={14} className="text-gray-500" />
-            </div>
-            <div className="h-32 w-full relative">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={lineData} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6B7280', fontSize: 10 }} dy={10} />
-                  <Line type="monotone" dataKey="value" stroke="#e6396b" strokeWidth={3} dot={false} activeDot={{ r: 4, fill: '#e6396b' }} />
-                </LineChart>
-              </ResponsiveContainer>
-              {/* Custom dots for specific points */}
-              <div className="absolute bottom-6 left-1/3 w-4 h-4 bg-blue-500 rounded-sm border-2 border-white shadow-md"></div>
-              <div className="absolute bottom-8 right-1/3 w-4 h-4 bg-[#e6396b] rounded-full border-2 border-white shadow-md flex items-center justify-center text-[8px] text-white font-bold">C</div>
-              <div className="absolute bottom-4 right-12 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-md"></div>
-            </div>
-          </div>
-          
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/40">
-            <div className="flex items-center gap-2">
-              <img src="https://picsum.photos/seed/eren/24/24" alt="Eren" className="w-6 h-6 rounded-full shadow-sm" />
-              <span className="text-sm font-medium text-gray-800">Eren Y.</span>
-            </div>
-            <span className="text-sm font-bold text-gray-900">$117,115</span>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <span className="bg-gray-900/90 backdrop-blur-sm text-white px-2 py-0.5 rounded-full text-xs shadow-sm">22</span> 84
-            </div>
-            <span className="text-sm font-medium text-gray-700">0.79</span>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              32% <span className="bg-gray-900/90 backdrop-blur-sm text-white px-2 py-0.5 rounded-full text-xs shadow-sm">7</span> 15
-            </div>
-          </div>
-        </div>
       </div>
-      
     </div>
   );
 }
-

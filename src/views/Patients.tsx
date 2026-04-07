@@ -1,17 +1,18 @@
 import React from 'react';
 import { mockPatients } from '../data/mockData';
-import { Search, Filter, UserPlus, Calendar, AlertCircle } from 'lucide-react';
+import { Search, Filter, UserPlus, Calendar, AlertCircle, ChevronRight, Activity } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export function Patients() {
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Patient Management</h1>
-          <p className="text-sm text-gray-500 mt-1">View and manage patient records, history, and engagement.</p>
+          <h1 className="text-2xl font-heading font-bold text-white tracking-tight">Patient Management</h1>
+          <p className="text-sm text-gray-400 mt-1">View and manage patient records, history, and engagement.</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-[#e6396b] text-white rounded-lg text-sm font-medium hover:bg-[#d6285a] transition-all shadow-md hover:-translate-y-0.5">
+          <button className="flex items-center gap-2 px-4 py-2 bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30 rounded-lg text-sm font-medium hover:bg-cyan-glow/20 transition-all shadow-[0_0_15px_rgba(0,212,255,0.15)] hover:shadow-[0_0_20px_rgba(0,212,255,0.3)]">
             <UserPlus size={16} />
             Add Patient
           </button>
@@ -20,20 +21,20 @@ export function Patients() {
 
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
           <input 
             type="text" 
             placeholder="Search patients by name or phone..." 
             className="w-full pl-10 pr-4 py-2 glass-input rounded-lg text-sm"
           />
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-white/50 backdrop-blur-sm border border-white/60 text-gray-700 rounded-lg text-sm font-medium hover:bg-white/70 transition-all shadow-sm">
-          <Filter size={16} />
+        <button className="flex items-center gap-2 px-4 py-2 glass-input rounded-lg text-sm font-medium hover:bg-navy-900/80 transition-all">
+          <Filter size={16} className="text-gray-400" />
           Filters
         </button>
       </div>
 
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="glass-table">
             <thead>
@@ -46,32 +47,42 @@ export function Patients() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
-              {mockPatients.map((patient) => (
-                <tr key={patient.id} className="glass-table-row">
+            <tbody className="divide-y divide-white/5">
+              {mockPatients.map((patient, i) => (
+                <tr key={patient.id} className="glass-table-row group">
                   <td className="px-6 py-4">
-                    <div className="font-medium text-gray-900 drop-shadow-sm">{patient.name}</div>
-                    <div className="text-xs text-gray-600 mt-0.5">DOB: {patient.dob}</div>
+                    <div className="flex items-center gap-3">
+                      <img src={`https://picsum.photos/seed/patient${i}/100/100`} alt={patient.name} className="w-10 h-10 rounded-full object-cover border border-white/10" />
+                      <div>
+                        <div className="font-medium text-white">{patient.name}</div>
+                        <div className="text-xs text-gray-500 font-mono mt-0.5">DOB: {patient.dob}</div>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-6 py-4 text-gray-700 font-medium">{patient.phone}</td>
+                  <td className="px-6 py-4 text-gray-300 font-mono">{patient.phone}</td>
                   <td className="px-6 py-4">
-                    <div className="flex items-center gap-2 text-gray-700 font-medium">
+                    <div className="flex items-center gap-2 text-gray-300 font-mono">
                       <Calendar size={14} className="text-gray-500" />
                       {patient.lastVisit}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium shadow-sm border
-                      ${patient.status === 'Active' ? 'bg-green-100/80 text-green-800 border-green-200/50' : 'bg-red-100/80 text-red-800 border-red-200/50'}
-                    `}>
+                    <span className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border",
+                      patient.status === 'Active' ? "bg-emerald-glow/10 text-emerald-glow border-emerald-glow/20" : "bg-red-500/10 text-red-400 border-red-500/20"
+                    )}>
                       {patient.status === 'Inactive' && <AlertCircle size={12} />}
+                      {patient.status === 'Active' && <Activity size={12} />}
                       {patient.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-gray-700 font-medium">{patient.totalVisits}</td>
+                  <td className="px-6 py-4 text-gray-300 font-mono">{patient.totalVisits}</td>
                   <td className="px-6 py-4 text-right">
-                    <button className="text-[#e6396b] hover:text-[#d6285a] font-bold text-sm bg-white/50 hover:bg-white/80 px-3 py-1.5 rounded-lg transition-all shadow-sm mr-2">View</button>
-                    <button className="text-gray-600 hover:text-gray-900 font-bold text-sm bg-white/50 hover:bg-white/80 px-3 py-1.5 rounded-lg transition-all shadow-sm">Edit</button>
+                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="text-xs font-bold uppercase tracking-wider text-cyan-glow hover:text-white transition-colors bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg flex items-center gap-1">
+                        View <ChevronRight size={14} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

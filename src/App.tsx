@@ -11,6 +11,8 @@ import { CallCenter } from './views/CallCenter';
 import { Patients } from './views/Patients';
 import { AIInsights } from './views/AIInsights';
 import { Appointments } from './views/Appointments';
+import { Marketing } from './views/Marketing';
+import { Reports } from './views/Reports';
 
 export default function App() {
   const [currentView, setCurrentView] = useState('dashboard');
@@ -29,6 +31,10 @@ export default function App() {
         return <CallCenter />;
       case 'ai-insights':
         return <AIInsights />;
+      case 'marketing':
+        return <Marketing />;
+      case 'reports':
+        return <Reports />;
       default:
         return (
           <div className="flex items-center justify-center h-full text-gray-500">

@@ -1,35 +1,42 @@
 import React, { useState } from 'react';
 import { mockLeads, LeadStatus } from '../data/mockData';
-import { Search, Filter, Plus, MoreHorizontal, BrainCircuit } from 'lucide-react';
+import { Search, Filter, Plus, MoreHorizontal, BrainCircuit, Clock, Phone, Calendar as CalendarIcon } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export function Leads() {
   const [viewMode, setViewMode] = useState<'board' | 'list'>('board');
 
-  const columns: LeadStatus[] = ['New', 'Contacted', 'Scheduled', 'Converted', 'Lost'];
+  const columns: LeadStatus[] = ['New Lead', 'Contacted', 'Appointment Set', 'Converted', 'Inactive'];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto h-full flex flex-col">
+    <div className="space-y-6 max-w-7xl mx-auto h-full flex flex-col pb-10">
       <div className="flex items-center justify-between shrink-0">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Leads Pipeline</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage and track your incoming leads from all channels.</p>
+          <h1 className="text-2xl font-heading font-bold text-white tracking-tight">Leads Pipeline</h1>
+          <p className="text-sm text-gray-400 mt-1">Manage and track your incoming leads from all channels.</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white/40 backdrop-blur-sm border border-white/60 p-1 rounded-lg shadow-sm">
+          <div className="flex items-center bg-navy-800/50 backdrop-blur-sm border border-white/5 p-1 rounded-lg">
             <button 
               onClick={() => setViewMode('board')}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === 'board' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'}`}
+              className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                viewMode === 'board' ? "bg-white/10 text-white shadow-sm" : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+              )}
             >
               Board
             </button>
             <button 
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${viewMode === 'list' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'}`}
+              className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                viewMode === 'list' ? "bg-white/10 text-white shadow-sm" : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+              )}
             >
               List
             </button>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-[#e6396b] text-white rounded-lg text-sm font-medium hover:bg-[#d6285a] transition-all shadow-md hover:-translate-y-0.5">
+          <button className="flex items-center gap-2 px-4 py-2 bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30 rounded-lg text-sm font-medium hover:bg-cyan-glow/20 transition-all shadow-[0_0_15px_rgba(0,212,255,0.15)] hover:shadow-[0_0_20px_rgba(0,212,255,0.3)]">
             <Plus size={16} />
             Add Lead
           </button>
@@ -38,15 +45,15 @@ export function Leads() {
 
       <div className="flex items-center gap-4 shrink-0">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
           <input 
             type="text" 
             placeholder="Search leads by name, phone, or source..." 
             className="w-full pl-10 pr-4 py-2 glass-input rounded-lg text-sm"
           />
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-white/50 backdrop-blur-sm border border-white/60 text-gray-700 rounded-lg text-sm font-medium hover:bg-white/70 transition-all shadow-sm">
-          <Filter size={16} />
+        <button className="flex items-center gap-2 px-4 py-2 glass-input rounded-lg text-sm font-medium hover:bg-navy-900/80 transition-all">
+          <Filter size={16} className="text-gray-400" />
           Filters
         </button>
       </div>
@@ -57,36 +64,66 @@ export function Leads() {
           {columns.map((status) => {
             const columnLeads = mockLeads.filter(l => l.status === status);
             return (
-              <div key={status} className="flex-1 min-w-[280px] flex flex-col glass-panel rounded-xl">
-                <div className="p-3 border-b border-white/40 flex items-center justify-between bg-white/30 backdrop-blur-sm rounded-t-xl">
-                  <h3 className="font-semibold text-gray-900 text-sm drop-shadow-sm">{status}</h3>
-                  <span className="bg-white/50 border border-white/60 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full shadow-sm">
+              <div key={status} className="flex-1 min-w-[300px] flex flex-col glass-panel rounded-2xl overflow-hidden">
+                <div className="p-4 border-b border-white/5 flex items-center justify-between bg-navy-800/40 backdrop-blur-sm">
+                  <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wider">{status}</h3>
+                  <span className="bg-white/5 text-gray-400 text-xs font-mono px-2 py-0.5 rounded-full border border-white/10">
                     {columnLeads.length}
                   </span>
                 </div>
-                <div className="p-3 flex-1 overflow-y-auto flex flex-col gap-3 hide-scrollbar">
+                <div className="p-4 flex-1 overflow-y-auto flex flex-col gap-4 hide-scrollbar">
                   {columnLeads.map(lead => (
-                    <div key={lead.id} className="glass-card p-4 rounded-lg cursor-pointer group">
-                      <div className="flex items-start justify-between mb-2">
-                        <h4 className="font-medium text-gray-900 text-sm">{lead.name}</h4>
-                        <button className="text-gray-400 hover:text-gray-800 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div key={lead.id} className="glass-card p-4 rounded-xl cursor-pointer group hover:border-cyan-glow/30">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex flex-col gap-1">
+                          <span className={cn(
+                            "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider w-fit",
+                            lead.source === 'TikTok' ? "bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20" :
+                            lead.source === 'Instagram' ? "bg-[#f5a623]/10 text-[#f5a623] border border-[#f5a623]/20" :
+                            lead.source === 'Snapchat' ? "bg-yellow-400/10 text-yellow-400 border border-yellow-400/20" :
+                            lead.source === 'Google Ads' ? "bg-blue-500/10 text-blue-400 border border-blue-500/20" :
+                            "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                          )}>
+                            {lead.source}
+                          </span>
+                          <h4 className="font-medium text-white text-sm mt-1">{lead.name}</h4>
+                        </div>
+                        <button className="text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity">
                           <MoreHorizontal size={16} />
                         </button>
                       </div>
-                      <p className="text-xs text-gray-600 mb-3">{lead.phone}</p>
-                      <div className="flex items-center justify-between mt-auto">
-                        <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-medium bg-white/50 border border-white/60 shadow-sm text-gray-700 uppercase tracking-wider">
-                          {lead.source}
-                        </span>
-                        <div className="flex items-center gap-1.5 bg-white/40 px-2 py-1 rounded-full shadow-inner border border-white/50" title="AI Lead Score">
-                          <BrainCircuit size={14} className={lead.aiScore >= 80 ? 'text-green-500' : lead.aiScore >= 50 ? 'text-amber-500' : 'text-red-500'} />
-                          <span className="text-xs font-bold text-gray-800">{lead.aiScore}</span>
+                      
+                      <p className="text-xs text-gray-400 font-mono mb-4">{lead.phone}</p>
+                      
+                      <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                        <div className="flex items-center gap-1.5">
+                          <Clock size={12} className="text-gray-500" />
+                          <span className="text-[10px] text-gray-500">{lead.lastContact || 'Just now'}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity mr-2">
+                            <button className="p-1.5 bg-white/5 hover:bg-cyan-glow/20 rounded text-gray-400 hover:text-cyan-glow transition-colors">
+                              <Phone size={12} />
+                            </button>
+                            <button className="p-1.5 bg-white/5 hover:bg-emerald-glow/20 rounded text-gray-400 hover:text-emerald-glow transition-colors">
+                              <CalendarIcon size={12} />
+                            </button>
+                          </div>
+                          <div className={cn(
+                            "flex items-center gap-1 px-2 py-1 rounded border",
+                            lead.aiScore > 80 ? "bg-red-500/10 border-red-500/20 text-red-400" :
+                            lead.aiScore > 50 ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-400" :
+                            "bg-blue-500/10 border-blue-500/20 text-blue-400"
+                          )} title="AI Lead Score">
+                            <BrainCircuit size={12} />
+                            <span className="text-xs font-bold">{lead.aiScore}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   ))}
                   {columnLeads.length === 0 && (
-                    <div className="flex-1 flex items-center justify-center border-2 border-dashed border-white/40 rounded-lg p-4 bg-white/10">
+                    <div className="flex-1 flex items-center justify-center border-2 border-dashed border-white/10 rounded-xl p-6 bg-white/5">
                       <p className="text-sm text-gray-500 text-center font-medium">No leads in this stage</p>
                     </div>
                   )}
@@ -99,62 +136,75 @@ export function Leads() {
 
       {/* List View */}
       {viewMode === 'list' && (
-        <div className="flex-1 glass-panel rounded-xl overflow-hidden flex flex-col">
-           <div className="overflow-x-auto flex-1 hide-scrollbar">
-            <table className="glass-table">
-              <thead className="sticky top-0 z-10">
-                <tr>
-                  <th className="px-6 py-4">Lead Details</th>
-                  <th className="px-6 py-4">Source</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">AI Score</th>
-                  <th className="px-6 py-4">Assigned To</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          <table className="glass-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>AI Score</th>
+                <th>Assigned To</th>
+                <th>Last Contact</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {mockLeads.map((lead) => (
+                <tr key={lead.id} className="glass-table-row group">
+                  <td className="font-medium text-white">{lead.name}</td>
+                  <td className="font-mono text-gray-400">{lead.phone}</td>
+                  <td>
+                    <span className={cn(
+                      "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider",
+                      lead.source === 'TikTok' ? "bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20" :
+                      lead.source === 'Instagram' ? "bg-[#f5a623]/10 text-[#f5a623] border border-[#f5a623]/20" :
+                      lead.source === 'Snapchat' ? "bg-yellow-400/10 text-yellow-400 border border-yellow-400/20" :
+                      lead.source === 'Google Ads' ? "bg-blue-500/10 text-blue-400 border border-blue-500/20" :
+                      "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                    )}>
+                      {lead.source}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="text-xs font-medium text-gray-300 bg-white/5 px-2 py-1 rounded-md border border-white/10">
+                      {lead.status}
+                    </span>
+                  </td>
+                  <td>
+                    <div className={cn(
+                      "flex items-center gap-1.5 w-fit px-2 py-1 rounded border",
+                      lead.aiScore > 80 ? "bg-red-500/10 border-red-500/20 text-red-400" :
+                      lead.aiScore > 50 ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-400" :
+                      "bg-blue-500/10 border-blue-500/20 text-blue-400"
+                    )}>
+                      <BrainCircuit size={14} />
+                      <span className="text-xs font-bold">{lead.aiScore}</span>
+                    </div>
+                  </td>
+                  <td className="text-gray-400 text-sm">{lead.assignedTo || '-'}</td>
+                  <td className="text-gray-400 text-sm flex items-center gap-1.5">
+                    <Clock size={14} className="text-gray-500" />
+                    {lead.lastContact || 'Just now'}
+                  </td>
+                  <td className="text-right">
+                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="p-1.5 bg-white/5 hover:bg-cyan-glow/20 rounded text-gray-400 hover:text-cyan-glow transition-colors">
+                        <Phone size={14} />
+                      </button>
+                      <button className="p-1.5 bg-white/5 hover:bg-emerald-glow/20 rounded text-gray-400 hover:text-emerald-glow transition-colors">
+                        <CalendarIcon size={14} />
+                      </button>
+                      <button className="p-1.5 text-gray-500 hover:text-white transition-colors">
+                        <MoreHorizontal size={16} />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/20">
-                {mockLeads.map((lead) => (
-                  <tr key={lead.id} className="glass-table-row">
-                    <td className="px-6 py-4">
-                      <div className="font-medium text-gray-900 drop-shadow-sm">{lead.name}</div>
-                      <div className="text-xs text-gray-600 mt-0.5">{lead.phone}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-white/50 border border-white/60 text-gray-800 shadow-sm">
-                        {lead.source}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium shadow-sm border
-                        ${lead.status === 'New' ? 'bg-blue-100/80 text-blue-800 border-blue-200/50' : ''}
-                        ${lead.status === 'Contacted' ? 'bg-amber-100/80 text-amber-800 border-amber-200/50' : ''}
-                        ${lead.status === 'Scheduled' ? 'bg-purple-100/80 text-purple-800 border-purple-200/50' : ''}
-                        ${lead.status === 'Converted' ? 'bg-green-100/80 text-green-800 border-green-200/50' : ''}
-                        ${lead.status === 'Lost' ? 'bg-gray-100/80 text-gray-800 border-gray-200/50' : ''}
-                      `}>
-                        {lead.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 h-2 bg-white/50 border border-white/60 rounded-full overflow-hidden shadow-inner">
-                          <div 
-                            className={`h-full rounded-full shadow-sm ${lead.aiScore >= 80 ? 'bg-green-500' : lead.aiScore >= 50 ? 'bg-amber-500' : 'bg-red-500'}`} 
-                            style={{ width: `${lead.aiScore}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-bold text-gray-800">{lead.aiScore}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-gray-700 font-medium">{lead.assignedTo || 'Unassigned'}</td>
-                    <td className="px-6 py-4 text-right">
-                      <button className="text-[#e6396b] hover:text-[#d6285a] font-bold text-sm bg-white/50 hover:bg-white/80 px-3 py-1.5 rounded-lg transition-all shadow-sm">View</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { 
   Search, Menu, Plus, Star, Clock, List, Target, LayoutDashboard, 
   FileText, Folder, Settings, MessageCircle, Command, Activity,
-  ChevronDown, ChevronUp, Users, Calendar, PhoneCall, BrainCircuit, UserCircle
+  ChevronDown, ChevronUp, Users, Calendar, PhoneCall, BrainCircuit, UserCircle,
+  Bell, Sparkles, MapPin, CalendarDays
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -13,172 +14,161 @@ interface LayoutProps {
 }
 
 export function Layout({ children, currentView, setCurrentView }: LayoutProps) {
-  const [reportsOpen, setReportsOpen] = useState(true);
-  const [sharedOpen, setSharedOpen] = useState(true);
+  const [branchOpen, setBranchOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState('All Branches');
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'leads', label: 'Leads Pipeline', icon: Users },
+    { id: 'callcenter', label: 'Call Center', icon: PhoneCall },
+    { id: 'appointments', label: 'Appointments', icon: Calendar },
+    { id: 'patients', label: 'Patients', icon: UserCircle },
+    { id: 'marketing', label: 'Marketing', icon: Target },
+    { id: 'reports', label: 'Reports & Analytics', icon: Activity },
+    { id: 'ai-insights', label: 'AI Insights', icon: BrainCircuit },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ];
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-pink-50 via-white to-blue-50 font-sans text-gray-900 overflow-hidden selection:bg-pink-100 selection:text-pink-900 relative">
-      {/* Decorative background blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-pink-200/40 blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-200/40 blur-[100px] pointer-events-none"></div>
+    <div className="flex h-screen bg-navy-900 font-sans text-gray-200 overflow-hidden selection:bg-cyan-glow/30 selection:text-cyan-glow relative">
+      {/* Decorative background glows */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-cyan-glow/10 blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-glow/10 blur-[120px] pointer-events-none"></div>
       
-      {/* Thin Icon Sidebar */}
-      <aside className="w-16 flex flex-col items-center py-6 gap-6 shrink-0 border-r border-white/40 bg-white/30 backdrop-blur-md z-10">
-        <div className="w-8 h-8 bg-black text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
-          M
+      {/* Left Sidebar */}
+      <aside className="w-64 flex flex-col py-6 shrink-0 border-r border-white/5 bg-navy-800/40 backdrop-blur-xl z-20">
+        <div className="flex items-center gap-3 px-6 mb-10">
+          <div className="w-10 h-10 bg-gradient-to-br from-cyan-glow to-blue-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-[0_0_15px_rgba(0,212,255,0.4)]">
+            M
+          </div>
+          <div>
+            <h1 className="font-heading font-bold text-lg text-white tracking-wide">MHBS</h1>
+            <p className="text-[10px] text-cyan-glow uppercase tracking-widest font-medium">Services</p>
+          </div>
         </div>
         
-        <nav className="flex-1 flex flex-col gap-4 w-full items-center">
-          <button onClick={() => setCurrentView('ai-insights')} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${currentView === 'ai-insights' ? 'bg-[#e6396b] text-white shadow-sm' : 'text-gray-500 hover:bg-gray-200'}`}>
-            <BrainCircuit size={20} />
-          </button>
-          <button onClick={() => setCurrentView('dashboard')} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${currentView === 'dashboard' ? 'bg-[#e6396b] text-white shadow-sm' : 'text-gray-500 hover:bg-gray-200'}`}>
-            <LayoutDashboard size={20} />
-          </button>
-          <button onClick={() => setCurrentView('leads')} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${currentView === 'leads' ? 'bg-[#e6396b] text-white shadow-sm' : 'text-gray-500 hover:bg-gray-200'}`}>
-            <Users size={20} />
-          </button>
-          <button onClick={() => setCurrentView('callcenter')} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${currentView === 'callcenter' ? 'bg-[#e6396b] text-white shadow-sm' : 'text-gray-500 hover:bg-gray-200'}`}>
-            <PhoneCall size={20} />
-          </button>
-          <button onClick={() => setCurrentView('appointments')} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${currentView === 'appointments' ? 'bg-[#e6396b] text-white shadow-sm' : 'text-gray-500 hover:bg-gray-200'}`}>
-            <Calendar size={20} />
-          </button>
+        <nav className="flex-1 flex flex-col gap-1 px-3 overflow-y-auto hide-scrollbar">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentView === item.id;
+            return (
+              <button 
+                key={item.id}
+                onClick={() => setCurrentView(item.id)} 
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 relative group text-sm font-medium",
+                  isActive 
+                    ? "text-white bg-white/5" 
+                    : "text-gray-400 hover:text-gray-200 hover:bg-white/5"
+                )}
+              >
+                {isActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-cyan-glow rounded-r-full shadow-[0_0_10px_rgba(0,212,255,0.8)]"></div>
+                )}
+                <Icon size={18} className={isActive ? "text-cyan-glow" : "text-gray-500 group-hover:text-gray-300 transition-colors"} />
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="flex flex-col gap-4 mt-auto w-full items-center">
-          <button className="relative w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
-            <MessageCircle size={20} />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-[#e6396b] rounded-full border-2 border-[#f5f5f5]"></span>
-          </button>
-          <button className="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
-            <Settings size={20} />
-          </button>
-        </div>
-      </aside>
-
-      {/* Secondary Sidebar */}
-      <aside className="w-60 flex flex-col py-6 px-4 shrink-0 overflow-y-auto hide-scrollbar bg-white/30 backdrop-blur-md border-r border-white/40 z-10">
-        <div className="flex items-center gap-2 mb-8 px-2 cursor-pointer">
-          <span className="font-bold text-sm">MHBS Polyclinic</span>
-          <ChevronDown size={14} className="text-gray-500" />
-        </div>
-
-        <nav className="flex flex-col gap-1 text-sm font-medium text-gray-600">
-          <button onClick={() => setCurrentView('ai-insights')} className={`flex items-center gap-3 px-2 py-1.5 hover:text-gray-900 transition-colors text-left ${currentView === 'ai-insights' ? 'text-gray-900 font-semibold' : ''}`}>
-            <Star size={16} className={currentView === 'ai-insights' ? 'text-[#e6396b]' : 'text-gray-400'} /> AI Alerts
-          </button>
-          <button onClick={() => setCurrentView('patients')} className={`flex items-center gap-3 px-2 py-1.5 hover:text-gray-900 transition-colors text-left ${currentView === 'patients' ? 'text-gray-900 font-semibold' : ''}`}>
-            <UserCircle size={16} className={currentView === 'patients' ? 'text-[#e6396b]' : 'text-gray-400'} /> Patients
-          </button>
-          <button onClick={() => setCurrentView('leads')} className={`flex items-center gap-3 px-2 py-1.5 hover:text-gray-900 transition-colors text-left mt-2 ${currentView === 'leads' ? 'text-[#e6396b] font-semibold' : ''}`}>
-            Leads Pipeline
-          </button>
-          <button onClick={() => setCurrentView('callcenter')} className={`flex items-center gap-3 px-2 py-1.5 hover:text-gray-900 transition-colors text-left ${currentView === 'callcenter' ? 'text-[#e6396b] font-semibold' : ''}`}>
-            Call Center
-          </button>
-          <button onClick={() => setCurrentView('appointments')} className={`flex items-center gap-3 px-2 py-1.5 hover:text-gray-900 transition-colors text-left ${currentView === 'appointments' ? 'text-[#e6396b] font-semibold' : ''}`}>
-            Appointments
-          </button>
-          <button onClick={() => setCurrentView('dashboard')} className={`flex items-center justify-between px-2 py-1.5 transition-colors text-left ${currentView === 'dashboard' ? 'text-gray-900 font-semibold' : 'hover:text-gray-900'}`}>
-            Dashboard
-            <Plus size={14} className="text-gray-400" />
-          </button>
-
-          {/* Branches */}
-          <div className="mt-4">
-            <button 
-              onClick={() => setSharedOpen(!sharedOpen)}
-              className="flex items-center justify-between w-full px-2 py-1.5 hover:text-gray-900 transition-colors text-left"
-            >
-              Polyclinic Branches
-              {sharedOpen ? <ChevronUp size={14} className="text-gray-400" /> : <ChevronDown size={14} className="text-gray-400" />}
-            </button>
-            {sharedOpen && (
-              <div className="flex flex-col gap-1 mt-1 pl-4 border-l border-gray-200 ml-3">
-                <button className="px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs">Dubai Branch</button>
-                <button className="flex items-center justify-between px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs">
-                  Abu Dhabi Branch
-                  <span className="bg-[#e6396b] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">2</span>
-                </button>
-                <button className="px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs">Sharjah Branch</button>
-                <button className="px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs">Al Ain Branch</button>
-              </div>
-            )}
-          </div>
-
-          {/* Operations */}
-          <div className="mt-4">
-            <button className="flex items-center justify-between w-full px-2 py-1.5 hover:text-gray-900 transition-colors text-left">
-              Operations
-              <Plus size={14} className="text-gray-400" />
-            </button>
-            <div className="flex flex-col gap-1 mt-1 pl-4 border-l border-gray-200 ml-3">
-              <button 
-                onClick={() => setReportsOpen(!reportsOpen)}
-                className="flex items-center justify-between w-full px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs"
-              >
-                Marketing
-                {reportsOpen ? <ChevronUp size={12} className="text-gray-400" /> : <ChevronDown size={12} className="text-gray-400" />}
-              </button>
-              {reportsOpen && (
-                <div className="flex flex-col gap-1 pl-3">
-                  <button className="px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">TikTok Campaigns</button>
-                  <button className="px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">Instagram Leads</button>
-                  <button className="px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">Snapchat Ads</button>
-                </div>
-              )}
-              
-              <button className="flex items-center justify-between w-full px-2 py-1.5 text-gray-500 hover:text-gray-900 text-left text-xs mt-2">
-                Automations
-                <ChevronUp size={12} className="text-gray-400" />
-              </button>
-              <div className="flex flex-col gap-1 pl-3">
-                <button className="px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">Lead Follow-ups</button>
-                <button className="px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">Patient Reminders</button>
-                <button className="px-2 py-1 text-[#e6396b] font-medium text-left text-xs">Inactive (30-45 days)</button>
-                <button className="flex items-center justify-between px-2 py-1 text-gray-500 hover:text-gray-900 text-left text-xs">
-                  Billing / Invoices
-                  <span className="bg-[#e6396b] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">7</span>
-                </button>
-              </div>
+        {/* Agent Status Bottom */}
+        <div className="mt-auto px-6 pt-6 border-t border-white/5">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-navy-900/50 border border-white/5">
+            <div className="relative">
+              <img src="https://picsum.photos/seed/agent/100/100" alt="Agent" className="w-10 h-10 rounded-full object-cover border border-white/10" />
+              <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-glow rounded-full border-2 border-navy-900 shadow-[0_0_8px_rgba(0,229,160,0.8)]"></div>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">Sara Ahmed</p>
+              <p className="text-xs text-gray-400 truncate">Online • Agent</p>
             </div>
           </div>
-
-          <button className="flex items-center gap-2 px-2 py-1.5 text-gray-500 hover:text-gray-900 transition-colors text-left mt-4 text-xs">
-            <Folder size={14} /> Manage folders
-          </button>
-        </nav>
+        </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-[calc(100vh-1rem)] my-2 mr-2 glass-panel rounded-[2rem] overflow-hidden z-10 relative">
-        {/* Top Navigation Bar */}
-        <header className="h-16 flex items-center justify-between px-8 shrink-0 border-b border-white/40 bg-white/20 backdrop-blur-md">
-          <div className="relative w-96">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-            <input 
-              type="text" 
-              placeholder="Try searching &quot;insights&quot;" 
-              className="w-full pl-10 pr-4 py-2 glass-input rounded-full text-sm"
-            />
+      <main className="flex-1 flex flex-col h-screen overflow-hidden z-10 relative">
+        {/* Top Header Bar */}
+        <header className="h-20 flex items-center justify-between px-8 shrink-0 border-b border-white/5 bg-navy-800/40 backdrop-blur-md">
+          
+          {/* Breadcrumb & Title */}
+          <div className="flex items-center gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-gray-400 mb-1">
+                <span>MHBS</span>
+                <span className="text-gray-600">/</span>
+                <span className="text-cyan-glow capitalize">{currentView.replace('-', ' ')}</span>
+              </div>
+              <h2 className="text-xl font-heading font-bold text-white">CRM Dashboard</h2>
+            </div>
+          </div>
+
+          {/* Center Controls */}
+          <div className="flex items-center gap-4">
+            {/* Branch Selector */}
+            <div className="relative">
+              <button 
+                onClick={() => setBranchOpen(!branchOpen)}
+                className="flex items-center gap-2 px-4 py-2 glass-input rounded-lg text-sm font-medium hover:bg-navy-900/80 transition-all"
+              >
+                <MapPin size={16} className="text-cyan-glow" />
+                {selectedBranch}
+                <ChevronDown size={14} className="text-gray-400 ml-2" />
+              </button>
+              {branchOpen && (
+                <div className="absolute top-full mt-2 w-48 glass-panel rounded-xl py-2 z-50">
+                  {['All Branches', 'Al Nahda', 'Deira', 'Jumeirah', 'Sharjah', 'Abu Dhabi'].map(branch => (
+                    <button 
+                      key={branch}
+                      onClick={() => { setSelectedBranch(branch); setBranchOpen(false); }}
+                      className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                    >
+                      {branch}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Date Range */}
+            <button className="flex items-center gap-2 px-4 py-2 glass-input rounded-lg text-sm font-medium hover:bg-navy-900/80 transition-all">
+              <CalendarDays size={16} className="text-gray-400" />
+              Today
+              <ChevronDown size={14} className="text-gray-400 ml-2" />
+            </button>
           </div>
           
-          <div className="flex items-center gap-3">
-            <button className="w-10 h-10 flex items-center justify-center rounded-full border border-white/50 bg-white/40 text-gray-600 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
-              <Menu size={18} />
+          {/* Right Controls */}
+          <div className="flex items-center gap-4">
+            <div className="relative w-64">
+              <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-glow" size={16} />
+              <input 
+                type="text" 
+                placeholder="Ask AI to search..." 
+                className="w-full pl-10 pr-4 py-2 glass-input rounded-full text-sm"
+              />
+            </div>
+            
+            <button className="relative w-10 h-10 flex items-center justify-center rounded-full glass-input hover:bg-white/5 transition-all">
+              <Bell size={18} className="text-gray-300" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-[#e6396b] rounded-full shadow-[0_0_8px_rgba(230,57,107,0.8)]"></span>
             </button>
-            <button className="w-10 h-10 rounded-full overflow-hidden border border-white/50 shadow-sm">
-              <img src="https://picsum.photos/seed/user1/100/100" alt="User" className="w-full h-full object-cover" />
-            </button>
-            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#e6396b] text-white shadow-md hover:bg-[#d6285a] hover:shadow-lg transition-all hover:-translate-y-0.5">
-              <Plus size={20} />
+
+            <div className="w-px h-8 bg-white/10 mx-2"></div>
+
+            <button className="flex items-center gap-3 hover:bg-white/5 p-1.5 rounded-xl transition-all">
+              <div className="text-right hidden md:block">
+                <p className="text-sm font-medium text-white">Dr. Admin</p>
+                <p className="text-xs text-gray-400">Director</p>
+              </div>
+              <img src="https://picsum.photos/seed/admin/100/100" alt="User" className="w-10 h-10 rounded-full object-cover border border-white/10" />
             </button>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-y-auto px-8 pb-8 hide-scrollbar">
+        <div className="flex-1 overflow-y-auto p-8 hide-scrollbar">
           {children}
         </div>
       </main>
