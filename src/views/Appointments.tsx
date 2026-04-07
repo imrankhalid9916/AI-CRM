@@ -19,26 +19,26 @@ export function Appointments() {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+      <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="p-5 border-b border-white/40 flex items-center justify-between bg-white/30 backdrop-blur-sm">
           <div className="flex items-center gap-4">
             <h2 className="text-lg font-semibold text-gray-900">Today's Schedule</h2>
-            <span className="px-2.5 py-1 bg-pink-100 text-[#e6396b] text-xs font-medium rounded-full">
+            <span className="px-2.5 py-1 bg-pink-100/80 backdrop-blur-sm text-[#e6396b] text-xs font-medium rounded-full border border-pink-200/50">
               {mockAppointments.length} Appointments
             </span>
           </div>
           <div className="flex gap-2">
-            <button className="px-3 py-1.5 text-sm font-medium bg-white border border-gray-200 rounded-md shadow-sm">Today</button>
-            <button className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-md">Week</button>
-            <button className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-md">Month</button>
+            <button className="px-3 py-1.5 text-sm font-medium bg-white/60 backdrop-blur-sm border border-white/60 rounded-md shadow-sm hover:bg-white/80 transition-all">Today</button>
+            <button className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-white/50 rounded-md transition-all">Week</button>
+            <button className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-white/50 rounded-md transition-all">Month</button>
           </div>
         </div>
         
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-white/30">
           {mockAppointments.map((apt) => (
             <div 
               key={apt.id} 
-              className="p-5 hover:bg-gray-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+              className="p-5 hover:bg-white/50 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
               onClick={() => setSelectedAppointment(apt)}
             >
               <div className="flex items-start gap-4">
@@ -78,23 +78,23 @@ export function Appointments() {
 
       {/* Appointment Details Modal */}
       {selectedAppointment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-md">
+          <div className="glass-modal rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] transform transition-all">
             
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+            <div className="px-6 py-4 border-b border-white/40 flex items-center justify-between bg-white/40 backdrop-blur-sm">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-[#e6396b] font-bold">
+                <div className="w-10 h-10 rounded-full bg-pink-100/80 backdrop-blur-sm flex items-center justify-center text-[#e6396b] font-bold border border-pink-200/50 shadow-sm">
                   {selectedAppointment.patientName.charAt(0)}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{selectedAppointment.patientName}</h2>
-                  <p className="text-sm text-gray-500">{selectedAppointment.type} with {selectedAppointment.doctor}</p>
+                  <h2 className="text-lg font-bold text-gray-900 drop-shadow-sm">{selectedAppointment.patientName}</h2>
+                  <p className="text-sm text-gray-600">{selectedAppointment.type} with {selectedAppointment.doctor}</p>
                 </div>
               </div>
               <button 
                 onClick={() => setSelectedAppointment(null)}
-                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 text-gray-500 hover:text-gray-800 hover:bg-white/50 rounded-full transition-all"
               >
                 <X size={20} />
               </button>
@@ -105,30 +105,30 @@ export function Appointments() {
               
               {/* Appointment Info Cards */}
               <div className="grid grid-cols-3 gap-4">
-                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <div className="glass-card p-3 rounded-xl">
                   <div className="flex items-center gap-2 text-gray-500 mb-1">
                     <CalendarIcon size={14} />
                     <span className="text-xs font-medium uppercase tracking-wider">Date</span>
                   </div>
                   <p className="font-semibold text-gray-900">{selectedAppointment.date}</p>
                 </div>
-                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <div className="glass-card p-3 rounded-xl">
                   <div className="flex items-center gap-2 text-gray-500 mb-1">
                     <Clock size={14} />
                     <span className="text-xs font-medium uppercase tracking-wider">Time</span>
                   </div>
                   <p className="font-semibold text-gray-900">{selectedAppointment.time}</p>
                 </div>
-                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <div className="glass-card p-3 rounded-xl">
                   <div className="flex items-center gap-2 text-gray-500 mb-1">
                     <Activity size={14} />
                     <span className="text-xs font-medium uppercase tracking-wider">Status</span>
                   </div>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold mt-0.5
-                    ${selectedAppointment.status === 'Scheduled' ? 'bg-blue-100 text-blue-700' : ''}
-                    ${selectedAppointment.status === 'Completed' ? 'bg-green-100 text-green-700' : ''}
-                    ${selectedAppointment.status === 'No-Show' ? 'bg-red-100 text-red-700' : ''}
-                    ${selectedAppointment.status === 'Cancelled' ? 'bg-gray-100 text-gray-700' : ''}
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold mt-0.5 shadow-sm
+                    ${selectedAppointment.status === 'Scheduled' ? 'bg-blue-100/80 text-blue-700 border border-blue-200/50' : ''}
+                    ${selectedAppointment.status === 'Completed' ? 'bg-green-100/80 text-green-700 border border-green-200/50' : ''}
+                    ${selectedAppointment.status === 'No-Show' ? 'bg-red-100/80 text-red-700 border border-red-200/50' : ''}
+                    ${selectedAppointment.status === 'Cancelled' ? 'bg-gray-100/80 text-gray-700 border border-gray-200/50' : ''}
                   `}>
                     {selectedAppointment.status}
                   </span>

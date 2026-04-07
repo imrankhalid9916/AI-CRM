@@ -17,10 +17,13 @@ export function Layout({ children, currentView, setCurrentView }: LayoutProps) {
   const [sharedOpen, setSharedOpen] = useState(true);
 
   return (
-    <div className="flex h-screen bg-[#f5f5f5] font-sans text-gray-900 overflow-hidden selection:bg-pink-100 selection:text-pink-900">
+    <div className="flex h-screen bg-gradient-to-br from-pink-50 via-white to-blue-50 font-sans text-gray-900 overflow-hidden selection:bg-pink-100 selection:text-pink-900 relative">
+      {/* Decorative background blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-pink-200/40 blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-200/40 blur-[100px] pointer-events-none"></div>
       
       {/* Thin Icon Sidebar */}
-      <aside className="w-16 flex flex-col items-center py-6 gap-6 shrink-0 border-r border-gray-200/50">
+      <aside className="w-16 flex flex-col items-center py-6 gap-6 shrink-0 border-r border-white/40 bg-white/30 backdrop-blur-md z-10">
         <div className="w-8 h-8 bg-black text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
           M
         </div>
@@ -55,7 +58,7 @@ export function Layout({ children, currentView, setCurrentView }: LayoutProps) {
       </aside>
 
       {/* Secondary Sidebar */}
-      <aside className="w-60 flex flex-col py-6 px-4 shrink-0 overflow-y-auto hide-scrollbar">
+      <aside className="w-60 flex flex-col py-6 px-4 shrink-0 overflow-y-auto hide-scrollbar bg-white/30 backdrop-blur-md border-r border-white/40 z-10">
         <div className="flex items-center gap-2 mb-8 px-2 cursor-pointer">
           <span className="font-bold text-sm">MHBS Polyclinic</span>
           <ChevronDown size={14} className="text-gray-500" />
@@ -149,26 +152,26 @@ export function Layout({ children, currentView, setCurrentView }: LayoutProps) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-[calc(100vh-1rem)] my-2 mr-2 bg-white rounded-[2rem] shadow-sm overflow-hidden border border-gray-100">
+      <main className="flex-1 flex flex-col h-[calc(100vh-1rem)] my-2 mr-2 glass-panel rounded-[2rem] overflow-hidden z-10 relative">
         {/* Top Navigation Bar */}
-        <header className="h-16 flex items-center justify-between px-8 shrink-0">
+        <header className="h-16 flex items-center justify-between px-8 shrink-0 border-b border-white/40 bg-white/20 backdrop-blur-md">
           <div className="relative w-96">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input 
               type="text" 
               placeholder="Try searching &quot;insights&quot;" 
-              className="w-full pl-10 pr-4 py-2 bg-gray-50/50 hover:bg-gray-50 border border-gray-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-gray-200 transition-all"
+              className="w-full pl-10 pr-4 py-2 glass-input rounded-full text-sm"
             />
           </div>
           
           <div className="flex items-center gap-3">
-            <button className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50">
+            <button className="w-10 h-10 flex items-center justify-center rounded-full border border-white/50 bg-white/40 text-gray-600 hover:bg-white/60 backdrop-blur-sm transition-all shadow-sm">
               <Menu size={18} />
             </button>
-            <button className="w-10 h-10 rounded-full overflow-hidden border border-gray-200">
+            <button className="w-10 h-10 rounded-full overflow-hidden border border-white/50 shadow-sm">
               <img src="https://picsum.photos/seed/user1/100/100" alt="User" className="w-full h-full object-cover" />
             </button>
-            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#e6396b] text-white shadow-sm hover:bg-[#d6285a] transition-colors">
+            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#e6396b] text-white shadow-md hover:bg-[#d6285a] hover:shadow-lg transition-all hover:-translate-y-0.5">
               <Plus size={20} />
             </button>
           </div>
